@@ -1,13 +1,19 @@
 import { Request, Response, NextFunction } from "express";
 import { getAuth } from "../config/auth";
 
-export interface AuthenticatedRequest extends Request {
-  user?: {
-    id: string;
-    email: string;
-    name?: string;
-  };
+declare global {
+  namespace Express {
+    interface Request {
+      user?: {
+        id: string;
+        email: string;
+        name?: string;
+      };
+    }
+  }
 }
+
+export type AuthenticatedRequest = Request;
 
 export const requireAuth = async (
   req: AuthenticatedRequest,

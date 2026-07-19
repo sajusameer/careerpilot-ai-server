@@ -1,8 +1,8 @@
-import { Router } from "express";
+import { Router, Request, Response } from "express";
 
 const router = Router();
 
-router.get("/gemini-test", async (req: any, res: any) => {
+router.get("/gemini-test", async (req: Request, res: Response): Promise<void> => {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {

@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, Request, Response, NextFunction } from "express";
 import multer from "multer";
 import {
   handleResumeAnalysis,
@@ -14,8 +14,8 @@ const upload = multer({
 }).single("file");
 
 // Intercept Multer errors before entering controller
-const handleUploadMiddleware = (req: any, res: any, next: any) => {
-  upload(req, res, (err) => {
+const handleUploadMiddleware = (req: Request, res: Response, next: NextFunction): void => {
+  upload(req, res, (err: any) => {
     if (err instanceof multer.MulterError) {
       if (err.code === "LIMIT_FILE_SIZE") {
         return res.status(400).json({ success: false, error: "File too large. Maximum allowed size is 5 MB." });
