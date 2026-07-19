@@ -89,30 +89,16 @@ export const getAuth = async (): Promise<any> => {
         storeStateStrategy: "cookie",
       },
       advanced: {
-        // 🟢 Render-er proxy trust korar jonno eita dorkar
-        trustedProxies: ["x-forwarded-for", "x-real-ip"],
+        // 🟢 Better-Auth er dynamic IP parsing explicit handling (Render and Vercel proxy block issue fix)
+        ipAddress: {
+          ipAddressHeaders: ["x-forwarded-for", "x-real-ip"],
+          trustedProxies: ["x-forwarded-for", "x-real-ip"]
+        },
 
         useSecureCookies: isProd,
-        cookies: isProd ? {
-          session_token: {
-            attributes: {
-              sameSite: "none",
-              secure: true,
-            },
-          },
-          // 🟢 Google OAuth-er internal state o code_verifier-ke allow korar jonno active kora holo
-          state: {
-            attributes: {
-              sameSite: "none",
-              secure: true,
-            },
-          },
-          code_verifier: {
-            attributes: {
-              sameSite: "none",
-              secure: true,
-            },
-          },
+        defaultCookieAttributes: isProd ? {
+          sameSite: "none",
+          secure: true,
         } : undefined,
       },
       secret: process.env.BETTER_AUTH_SECRET,
