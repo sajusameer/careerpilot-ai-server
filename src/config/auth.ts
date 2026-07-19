@@ -10,12 +10,19 @@ export const getAuth = async (): Promise<any> => {
     const client = mongoose.connection.getClient();
     const db = client.db();
     
+    const trustedOrigins = ["http://localhost:3000"];
+    if (process.env.FRONTEND_URL) {
+      trustedOrigins.push(process.env.FRONTEND_URL);
+    }
+
+    const isProd = process.env.NODE_ENV === "production";
+    
     authInstance = betterAuth({
       database: mongodbAdapter(db as any, {
         client: client as any,
       }),
       baseURL: process.env.BETTER_AUTH_URL,
-      trustedOrigins: ["http://localhost:3000"],
+      trustedOrigins: trustedOrigins,
       emailAndPassword: {
         enabled: true,
       },
@@ -29,7 +36,15 @@ export const getAuth = async (): Promise<any> => {
         storeStateStrategy: "cookie",
       },
       advanced: {
-        useSecureCookies: false,
+        useSecureCookies: isProd,
+        cookies: isProd ? {
+          session_token: {
+            attributes: {
+              sameSite: "none",
+              secure: true,
+            },
+          },
+        } : undefined,
       },
       secret: process.env.BETTER_AUTH_SECRET,
     });
