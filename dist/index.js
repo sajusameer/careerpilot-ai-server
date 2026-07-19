@@ -7,13 +7,25 @@ const express_1 = __importDefault(require("express"));
 const cors_1 = __importDefault(require("cors"));
 const dotenv_1 = __importDefault(require("dotenv"));
 const db_1 = require("./config/db");
+const auth_1 = require("./config/auth");
 const routes_1 = __importDefault(require("./routes"));
-// Load environment variables
+// Load environment variables from .env file
 dotenv_1.default.config();
 const app = (0, express_1.default)();
 const port = process.env.PORT || 5000;
 // Middleware
-app.use((0, cors_1.default)());
+app.use((0, cors_1.default)({
+    origin: "http://localhost:3000",
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+}));
+// Better Auth routes (must be registered before express.json() to prevent request hanging)
+app.all("/api/auth/*splat", async (req, res) => {
+    const { toNodeHandler } = await import("better-auth/node");
+    const auth = await (0, auth_1.getAuth)();
+    toNodeHandler(auth)(req, res);
+});
 app.use(express_1.default.json());
 // Routes
 app.use("/api", routes_1.default);
